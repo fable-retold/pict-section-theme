@@ -1,7 +1,8 @@
 /**
  * Theme-Button — an embeddable SVG button (sun/moon glyph) suitable for
  * application top bars. Clicking it opens a pict-section-modal popup
- * containing the Theme-Picker dropdown and the Theme-ModeToggle.
+ * containing the Theme-Picker dropdown and the Theme-ModeToggle, and the
+ * Theme-StyleSelect when the host turned styles on.
  *
  * Drop-in destination: `<div id="Theme-Button"></div>`. The button itself
  * is a tiny self-contained SVG that picks its color from the theme via
@@ -14,6 +15,7 @@
 
 const libPictView = require('pict-view');
 const libThemeIcons = require('../Theme-Icons.js');
+const libThemeStyle = require('../Theme-Style.js');
 
 const _ViewConfiguration =
 {
@@ -33,6 +35,7 @@ const _ViewConfiguration =
 	PickerViewHash: 'Theme-Picker',
 	ModeToggleViewHash: 'Theme-ModeToggle',
 	ScaleSelectViewHash: 'Theme-ScaleSelect',
+	StyleSelectViewHash: 'Theme-StyleSelect',
 
 	// Visible button label / title (tooltip).
 	Title: 'Theme',
@@ -71,11 +74,20 @@ const _ViewConfiguration =
 		<label class="pict-theme-button-menu-label">Mode</label>
 		<div id="Theme-ModeToggle"></div>
 	</div>
-	<div class="pict-theme-button-menu-row">
+	{~TS:Theme-Button-Modal-Style-Template:AppData.PictSectionTheme.Button.StyleSlot~}<div class="pict-theme-button-menu-row">
 		<label class="pict-theme-button-menu-label">Scale</label>
 		<div id="Theme-ScaleSelect"></div>
 	</div>
 </div>`
+		},
+		{
+			// One entry in StyleSlot when there is a style to choose, else none.
+			Hash: 'Theme-Button-Modal-Style-Template',
+			Template: /*html*/`<div class="pict-theme-button-menu-row">
+		<label class="pict-theme-button-menu-label">Style</label>
+		<div id="Theme-StyleSelect"></div>
+	</div>
+	`
 		}
 	],
 
@@ -159,6 +171,7 @@ class PictViewThemeButton extends libPictView
 			return null;
 		}
 
+		this._refreshAppData();
 		let tmpHTML = this.pict.parseTemplateByHash('Theme-Button-Modal-Template', {});
 
 		let tmpSelf = this;
@@ -206,6 +219,20 @@ class PictViewThemeButton extends libPictView
 		{
 			tmpScale.render();
 		}
+		let tmpStyle = this._styleSelect();
+		if (tmpStyle)
+		{
+			tmpStyle.render();
+		}
+	}
+
+	/**
+	 * The style dropdown, when there is more than one style to choose from.
+	 */
+	_styleSelect()
+	{
+		let tmpView = this.pict.views[this.options.StyleSelectViewHash || 'Theme-StyleSelect'];
+		return (tmpView && libThemeStyle.getActive() && libThemeStyle.list(tmpView.options.Styles).length > 1) ? tmpView : null;
 	}
 
 	_refreshAppData()
@@ -214,7 +241,8 @@ class PictViewThemeButton extends libPictView
 		this.pict.AppData.PictSectionTheme.Button =
 		{
 			Title: this.options.Title || 'Theme',
-			AriaLabel: this.options.AriaLabel || 'Open theme menu'
+			AriaLabel: this.options.AriaLabel || 'Open theme menu',
+			StyleSlot: this._styleSelect() ? [{}] : []
 		};
 	}
 }

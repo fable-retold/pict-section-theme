@@ -78,6 +78,36 @@ brand-tinted top + bottom stripes are all handled.
 
 ---
 
+## Styles and colors
+
+A theme brings colors. A **style** brings type, spacing, corners, and how
+windows, lists, fields and text look. The two are chosen separately. Styles
+are off by default; one option turns them on:
+
+```js
+this.pict.addProvider('Theme-Section',
+{
+    ApplyDefault: 'retold-default',
+    DefaultMode:  'system',
+    Style:        'quiet'      // or 'journal', 'compact', 'soft', or your own
+}, libPictSectionTheme);
+```
+
+The user can then choose a style next to the theme in the Theme-Button's
+popup, and the choice is saved with the others. Seven palettes that were
+made for the styles, each light and dark, are one line more:
+
+```js
+libPictSectionTheme.Palette.entries().forEach((pEntry) => libPictSectionTheme.Catalog.register(pEntry));
+```
+
+The style also gives you building blocks for your own views
+(`pict-ui-button`, `pict-ui-field`, `pict-ui-item`, ...). All of it, with
+styles and palettes of your own, is in
+[Styles and Colors](https://fable-retold.github.io/pict-section-theme/#/page/styles).
+
+---
+
 ## Brand precompute
 
 Every app has a brand: a name, a tagline, two colors, an icon, and
@@ -424,14 +454,17 @@ Named exports:
 | `BrandMarkView` | class | Theme-Brand-Mark view (inline icon+name) |
 | `TopBarView` | class | Theme-TopBar view |
 | `BottomBarView` | class | Theme-BottomBar view |
+| `StyleSelectView` | class | Theme-StyleSelect view |
 | `Catalog` | object | Theme registry singleton |
 | `Brand` | object | Theme-Brand helper |
 | `Scale` | object | Theme-Scale helper |
 | `Persistence` | object | Theme-Persistence helper |
+| `Style` | object | Theme-Style helper: the styles, and which one is active |
+| `Palette` | object | Theme-Palette helper: makes themes from two hues, or from picked colors |
 | `registerCatalog(pict)` | function | Push registry themes into the runtime |
 | `listCatalog()` | function | Picker-friendly metadata for every registered theme |
 | `install(pict, options)` | function | Legacy bootstrap (delegates to provider) |
-| `clearPersistence(pict)` | function | Wipe the saved theme/mode/scale entry |
+| `clearPersistence(pict)` | function | Wipe the saved theme/mode/scale/style entry |
 
 The deterministic logo generator lives at
 `pict-section-theme/source/Theme-Logo.js` - require it directly when
@@ -445,10 +478,12 @@ the main exports so app bundles don't ship the generator code.
 | `ApplyDefault` | `null` | Theme hash to apply at boot |
 | `DefaultMode` | `null` | `'light'` / `'dark'` / `'system'` / `null` |
 | `DefaultScale` | `null` | `0.75`-`2.0` |
-| `Persistence` | `true` | Persist theme/mode/scale to localStorage |
+| `Style` | `null` | Style to start with: a hash, or a style of your own. null -> no styles, nothing changes |
+| `Styles` | `null` | With `Style`: the hashes a user may choose from. null -> all; one entry -> no choice |
+| `Persistence` | `true` | Persist theme/mode/scale (and style) to localStorage |
 | `PersistenceKey` | `null` | Storage scope; null -> window.location.hostname |
 | `RegisterCatalog` | `true` | Register every bundled theme |
-| `Views` | `null` | Array of view shortnames; null -> all |
+| `Views` | `null` | Array of view shortnames; null -> all (`StyleSelect` only comes with `Style`) |
 | `ViewOptions` | `null` | Per-view option overrides |
 | `Brand` | `null` | The `retold.brand` block from your package.json |
 | `ProviderOptions` | `null` | `pict-provider-theme` overrides |

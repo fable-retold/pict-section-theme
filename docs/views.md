@@ -115,6 +115,7 @@ Verified against `PictView-Theme-Button.js`.
 | `PickerViewHash` | `'Theme-Picker'` | Hash of the picker view to mount in the popup. |
 | `ModeToggleViewHash` | `'Theme-ModeToggle'` | Hash of the mode-toggle view to mount. |
 | `ScaleSelectViewHash` | `'Theme-ScaleSelect'` | Hash of the scale-select view to mount. |
+| `StyleSelectViewHash` | `'Theme-StyleSelect'` | Hash of the style-select view to mount. Its row is only there when [styles](styles.md) are on and there is more than one to choose from. |
 | `Title` | `'Theme'` | Button tooltip text. |
 | `AriaLabel` | `'Open theme menu'` | Accessible label for the button. |
 | `ModalTitle` | `'Theme'` | Title shown on the modal popup. |
@@ -135,6 +136,7 @@ this.pict.views['Theme-Button'].openMenu();
 The provider also registers these views (see [Architecture](architecture.md) for the full export list):
 
 - **Theme-ScaleSelect** (`ScaleSelect`, `#Theme-ScaleSelect`) -- a `<select>` of viewport-scale presets. Independent of the active theme; reads presets from the Theme-Scale helper or a host-supplied `Presets` array, and stays in sync via the scale's `onChange` listener.
+- **Theme-StyleSelect** (`StyleSelect`, `#Theme-StyleSelect`) -- a `<select>` of styles. Only registered when the provider has a `Style` (or when `Views` names it); it offers what the provider's `Styles` option lists and stays in sync via the style's `onChange` listener. `pickStyle(hash)` is public. See [Styles and Colors](styles.md).
 - **Theme-BrandStrip** (`BrandStrip`, `#Theme-BrandStrip`) -- the per-app brand signature.
 - **Theme-Brand-Mark** (`BrandMark`, `#Theme-Brand-Mark`) -- an inline icon + name brand mark.
 - **Theme-TopBar** (`TopBar`, `#Theme-TopBar`) and **Theme-BottomBar** (`BottomBar`, `#Theme-BottomBar`) -- app chrome bars with host-fillable slots and brand stripes.

@@ -18,6 +18,7 @@
  *       ThemeHash: "retold-manager",
  *       Mode:      "dark",
  *       Scale:     1.25,
+ *       Style:     "quiet",        // only when the host turned styles on
  *       SavedAt:   "2026-05-09T21:00:00.000Z"
  *     }
  *
@@ -25,7 +26,8 @@
  * mismatched versions are treated as "no saved entry" and the host
  * application's defaults take over. Older entries that pre-date the
  * Scale field are still valid — Scale is optional and load() returns
- * null for it when absent (caller defaults to 1.0).
+ * null for it when absent (caller defaults to 1.0). Style is only in the
+ * result when the entry has one.
  *
  * # Scope (the <scope> portion of the key)
  *
@@ -100,7 +102,7 @@ function resolveKey(pUserKey)
  * doesn't match.
  *
  * @param {string} pKey - the resolved storage key
- * @returns {{ThemeHash: string, Mode: string|null, Scale: number|null}|null}
+ * @returns {{ThemeHash: string, Mode: string|null, Scale: number|null, Style?: string}|null}
  */
 function load(pKey)
 {
@@ -126,13 +128,16 @@ function load(pKey)
 		tmpScale = tmpParsed.Scale;
 	}
 
-	return {
+	let tmpState =
+	{
 		ThemeHash: tmpParsed.ThemeHash,
 		Mode:      (typeof tmpParsed.Mode === 'string' && tmpParsed.Mode.length > 0)
 			? tmpParsed.Mode
 			: null,
 		Scale:     tmpScale
 	};
+	if (typeof tmpParsed.Style === 'string' && tmpParsed.Style.length > 0) { tmpState.Style = tmpParsed.Style; }
+	return tmpState;
 }
 
 /**
@@ -140,7 +145,7 @@ function load(pKey)
  * when storage is unavailable or quota is exceeded.
  *
  * @param {string} pKey
- * @param {{ThemeHash: string, Mode?: string, Scale?: number}} pState
+ * @param {{ThemeHash: string, Mode?: string, Scale?: number, Style?: string}} pState
  * @returns {boolean} true on success, false otherwise
  */
 function save(pKey, pState)
@@ -159,6 +164,8 @@ function save(pKey, pState)
 			: null,
 		SavedAt:   new Date().toISOString()
 	};
+	// Only with styles on, so that the entry of every other host stays as it was.
+	if (typeof pState.Style === 'string' && pState.Style.length > 0) { tmpEntry.Style = pState.Style; }
 
 	try { tmpStore.setItem(pKey, JSON.stringify(tmpEntry)); return true; }
 	catch (pErr) { return false; }

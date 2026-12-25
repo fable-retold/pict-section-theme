@@ -13,8 +13,10 @@ The point: stop rewriting theme switching, dark-mode handling, brand chrome, and
 - **Mode toggle** -- a three-segment Light / Dark / System control that disables itself for single-mode themes.
 - **Scale select** -- a viewport-zoom dropdown that is independent of the active theme.
 - **Topbar button** -- an embeddable SVG button that opens a modal hosting the picker, mode toggle, and scale select.
+- **Styles** -- off by default: type, spacing, corners, and how windows, lists, fields and text look, chosen apart from the colors. Four are included, with building blocks for your own views.
+- **Palettes** -- seven light and dark color sets made for the styles, and a way to make more from two hues or from colors a user picked.
 - **Brand chrome** -- per-app icon + two-color brand signature views, driven by a precomputed brand block.
-- **Persistence** -- remembers the user's theme, mode, and scale in `localStorage`, scoped per host.
+- **Persistence** -- remembers the user's theme, mode, scale, and style in `localStorage`, scoped per host.
 - **Build-time CLIs** -- precompute a deterministic brand (logo + palette + favicons) into `package.json`, keeping the logo generator out of the runtime bundle.
 
 ## Architecture at a Glance
@@ -55,6 +57,7 @@ After this returns, `this.pict.views['Theme-Picker']`, `Theme-ModeToggle`, `Them
 
 - **[Quick Start](quickstart.md)** -- Install the package, register the provider, and render your first theme controls.
 - **[Architecture](architecture.md)** -- The provider bootstrap, theme catalog, persistence, scale, and brand helpers.
+- **[Styles and Colors](styles.md)** -- The look of the whole application from one option: styles, palettes, building blocks.
 - **[Views](views.md)** -- The theme picker, mode toggle, and SVG topbar button, with their verified options.
 - **[CLI Reference](cli.md)** -- The `pict-section-theme-brand` and `pict-section-theme-favicons` build-time commands.
 

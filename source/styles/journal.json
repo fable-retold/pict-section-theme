@@ -1,0 +1,116 @@
+{
+	"Hash": "journal",
+	"Name": "Journal",
+	"BasedOn": "quiet",
+	"Description": "Like a printed page: a book face for headings, text and writing, square corners, lines in place of boxes.",
+	"Tokens": {
+		"Typography": {
+			"Family": {
+				"Heading": "var(--theme-typography-family-serif)",
+				"Item": "var(--theme-typography-family-serif)",
+				"Label": "var(--theme-typography-family-serif)",
+				"Wordmark": "var(--theme-typography-family-serif)",
+				"Reading": "var(--theme-typography-family-serif)",
+				"Editor": "var(--theme-typography-family-serif)"
+			},
+			"Size": {
+				"XS": "11.5px",
+				"SM": "13px",
+				"MD": "14px",
+				"LG": "17px",
+				"XL": "21px",
+				"XXL": "31px",
+				"Title": "31px",
+				"Item": "16.5px",
+				"Label": "15.5px",
+				"Wordmark": "26px",
+				"Reading": "17px",
+				"Editor": "17px"
+			},
+			"LineHeight": {
+				"Reading": "1.62",
+				"Editor": "1.68"
+			},
+			"Weight": {
+				"Medium": "450",
+				"Heading": "500",
+				"Item": "500",
+				"Label": "400",
+				"Wordmark": "500"
+			},
+			"Tracking": {
+				"Heading": "-0.008em",
+				"Label": "0",
+				"Wordmark": "-0.012em"
+			},
+			"Case": {
+				"Label": "none",
+				"Wordmark": "none"
+			},
+			"Slant": {
+				"Label": "italic"
+			}
+		},
+		"Spacing": {
+			"Unit": "4.5px"
+		},
+		"Size": {
+			"Control": "32px",
+			"Row": "46px",
+			"Bar": "68px",
+			"Side": "262px"
+		},
+		"Radius": {
+			"Control": "2px",
+			"Field": "0px",
+			"Item": "0px",
+			"Panel": "2px",
+			"Tag": "2px",
+			"Check": "1px"
+		},
+		"Shadow": {
+			"Popup": "0 14px 34px var(--theme-color-shadow-color)"
+		},
+		"Surface": {
+			"Page": "var(--theme-color-background-image, linear-gradient(transparent, transparent)), var(--theme-color-background-primary)",
+			"Bar": {
+				"Line": "3px double var(--theme-color-text-muted)"
+			},
+			"Side": {
+				"Line": "1px solid var(--theme-color-border-medium)"
+			},
+			"Panel": {
+				"Background": "var(--theme-color-background-cover)",
+				"Line": "var(--theme-color-border-medium)"
+			}
+		},
+		"Button": {
+			"Primary": {
+				"Background": "var(--theme-color-text-primary)",
+				"Text": "var(--theme-color-background-primary)"
+			}
+		},
+		"Segments": {
+			"Line": "transparent",
+			"Padding": "0px",
+			"Radius": "0px"
+		},
+		"Field": {
+			"Background": "transparent",
+			"Line": "var(--theme-color-text-muted)",
+			"Width": "0 0 1px",
+			"Padding": "2px",
+			"Focus": "0 1px 0 var(--theme-color-brand-primary)"
+		},
+		"Selected": {
+			"Background": "transparent",
+			"Mark": "inset 0 -2px 0 var(--theme-color-text-primary)"
+		},
+		"Item": {
+			"Selected": {
+				"Background": "transparent",
+				"Mark": "inset 2px 0 0 var(--theme-color-text-primary)"
+			}
+		}
+	}
+}

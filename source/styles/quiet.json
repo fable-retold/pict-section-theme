@@ -1,0 +1,146 @@
+{
+	"Hash": "quiet",
+	"Name": "Quiet",
+	"Description": "Calm and roomy: the computer's own type, thin lines and a soft light behind the page. Complete: every other style starts from it.",
+	"Tokens": {
+		"Typography": {
+			"Family": {
+				"Sans": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+				"Serif": "\"Iowan Old Style\", \"Palatino Nova\", Palatino, \"Palatino Linotype\", \"Book Antiqua\", Georgia, serif",
+				"Mono": "ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, monospace",
+				"Body": "var(--theme-typography-family-sans)",
+				"Heading": "var(--theme-typography-family-sans)",
+				"Item": "var(--theme-typography-family-sans)",
+				"Label": "var(--theme-typography-family-sans)",
+				"Wordmark": "var(--theme-typography-family-sans)",
+				"Reading": "var(--theme-typography-family-sans)",
+				"Editor": "var(--theme-typography-family-mono)"
+			},
+			"Size": {
+				"XS": "11px",
+				"SM": "12.5px",
+				"MD": "14px",
+				"LG": "16px",
+				"XL": "18px",
+				"XXL": "21px",
+				"Title": "21px",
+				"Item": "14px",
+				"Label": "11px",
+				"Wordmark": "16px",
+				"Reading": "15px",
+				"Editor": "13.5px"
+			},
+			"LineHeight": {
+				"Tight": "1.2",
+				"Normal": "1.5",
+				"Loose": "1.65",
+				"Reading": "1.65",
+				"Editor": "1.8"
+			},
+			"Weight": {
+				"Regular": "400",
+				"Medium": "500",
+				"Bold": "600",
+				"Heading": "600",
+				"Item": "500",
+				"Label": "600",
+				"Wordmark": "300"
+			},
+			"Tracking": {
+				"Heading": "-0.012em",
+				"Label": "0.14em",
+				"Wordmark": "0.32em"
+			},
+			"Case": {
+				"Label": "uppercase",
+				"Wordmark": "uppercase"
+			},
+			"Slant": {
+				"Label": "normal"
+			}
+		},
+		"Spacing": {
+			"Unit": "4px",
+			"XS": "var(--theme-spacing-unit)",
+			"SM": "calc(var(--theme-spacing-unit) * 2)",
+			"MD": "calc(var(--theme-spacing-unit) * 3)",
+			"LG": "calc(var(--theme-spacing-unit) * 4)",
+			"XL": "calc(var(--theme-spacing-unit) * 6)",
+			"XXL": "calc(var(--theme-spacing-unit) * 8)"
+		},
+		"Size": {
+			"Control": "32px",
+			"Row": "42px",
+			"Bar": "62px",
+			"Side": "250px",
+			"Gap": "0px"
+		},
+		"Radius": {
+			"Control": "8px",
+			"Field": "8px",
+			"Item": "8px",
+			"Panel": "12px",
+			"Tag": "999px",
+			"Check": "5px",
+			"SM": "min(var(--theme-radius-check), 6px)",
+			"MD": "var(--theme-radius-control)",
+			"LG": "var(--theme-radius-panel)",
+			"XL": "var(--theme-radius-panel)"
+		},
+		"Shadow": {
+			"Panel": "none",
+			"Popup": "0 18px 50px var(--theme-color-shadow-color)"
+		},
+		"Surface": {
+			"Page": "var(--theme-color-background-image, radial-gradient(900px 520px at 12% -6%, var(--theme-color-glow-first), transparent 64%), radial-gradient(820px 540px at 92% 2%, var(--theme-color-glow-second), transparent 62%)), var(--theme-color-background-primary)",
+			"Bar": {
+				"Background": "var(--theme-color-background-cover)",
+				"Line": "1px solid transparent"
+			},
+			"Side": {
+				"Background": "var(--theme-color-background-cover)",
+				"Line": "1px solid var(--theme-color-border-light)",
+				"Radius": "0px",
+				"Shadow": "none"
+			},
+			"Main": {
+				"Background": "var(--theme-color-background-cover)"
+			},
+			"Panel": {
+				"Background": "var(--theme-color-background-panelsoft)",
+				"Line": "var(--theme-color-border-light)"
+			}
+		},
+		"Button": {
+			"Background": "transparent",
+			"Line": "var(--theme-color-border-medium)",
+			"Primary": {
+				"Background": "var(--theme-color-brand-primary)",
+				"Text": "var(--theme-color-text-on-brand)"
+			}
+		},
+		"Segments": {
+			"Line": "var(--theme-button-line)",
+			"Padding": "2px",
+			"Radius": "max(2px, calc(var(--theme-radius-control) - 3px))"
+		},
+		"Field": {
+			"Background": "var(--theme-color-background-field)",
+			"Line": "var(--theme-color-border-medium)",
+			"Width": "1px",
+			"Padding": "calc(var(--theme-spacing-unit) * 2.75)",
+			"Focus": "0 0 0 3px var(--theme-color-background-selected)"
+		},
+		"Selected": {
+			"Background": "var(--theme-color-background-selected)",
+			"Text": "var(--theme-color-text-primary)",
+			"Mark": "none"
+		},
+		"Item": {
+			"Selected": {
+				"Background": "var(--theme-color-background-selected)",
+				"Mark": "none"
+			}
+		}
+	}
+}

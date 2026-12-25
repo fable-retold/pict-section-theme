@@ -11,7 +11,10 @@ The package entry point is `source/Pict-Section-Theme.js`. Its default export is
 | `PictSectionThemeProvider` | `Pict-Section-Theme.js` | Provider class; self-bootstraps the whole module on construction. |
 | Theme catalog | `themes/_catalog.js` | A singleton registry of every bundled theme bundle, grouped by category. |
 | Views | `views/PictView-Theme-*.js` | The picker, mode toggle, scale select, topbar button, and brand chrome. |
-| Theme-Persistence | `Theme-Persistence.js` | Reads/writes the saved theme + mode + scale to `localStorage`. |
+| Theme-Style | `Theme-Style.js`, `styles/*.json` | The styles, and which one is active. Off unless the host sets `Style`. |
+| Theme-Style-CSS | `Theme-Style-CSS.js` | The one stylesheet that all styles share, made of variables only. |
+| Theme-Palette | `Theme-Palette.js` | Makes theme bundles from two hues, or from colors a user picked. |
+| Theme-Persistence | `Theme-Persistence.js` | Reads/writes the saved theme + mode + scale (+ style) to `localStorage`. |
 | Theme-Scale | `Theme-Scale.js` | Viewport zoom, independent of theme bundles. |
 | Theme-Brand | `Theme-Brand.js` | Applies a host-supplied brand block as CSS custom properties. |
 | Theme-Logo | `Theme-Logo.js` | The deterministic name -> SVG logo generator. Build-time only; not required by the runtime entry point. |
@@ -27,10 +30,11 @@ The bootstrap performs these steps in order:
 
 1. **Theme runtime.** If `pict.providers.Theme` is not already present, add [pict-provider-theme](https://fable-retold.github.io/pict-provider-theme/) (merging any `ProviderOptions`). Hosts that pre-register a custom runtime keep theirs.
 2. **Catalog.** Unless `RegisterCatalog: false`, iterate the catalog and call the runtime's `registerTheme()` for every bundled theme.
-3. **Views.** Add the requested views to `pict.views[...]`. `Views: null` adds all eight; an array subsets them by short-name. Per-view overrides come from `ViewOptions`. Views already registered under their hash are skipped.
-4. **Persistence + initial apply.** Resolve the storage key, load any saved entry, and decide the boot theme/mode/scale. A valid saved entry wins over `ApplyDefault`. The runtime's `onApply` and the scale's `onChange` are both wired to a single save function so any change persists the full set.
-5. **Fallback.** If nothing resolved a theme hash -- no `ApplyDefault`, no saved state, or a saved hash that has since been removed -- fall back to the catalog's canonical default (the entry flagged `IsDefault`). This guarantees the app always boots with CSS variables populated rather than painting with the intentionally-bland inline fallback colors.
-6. **Brand.** If a `Brand` block was supplied, apply it last, so the brand views' first paint sees the CSS custom properties.
+3. **Style.** Only with the `Style` option: register the host's own style if it brought one, and put the shared look into the CSS cascade, before the CSS of every view.
+4. **Views.** Add the requested views to `pict.views[...]`. `Views: null` adds all eight; an array subsets them by short-name. With a `Style`, `Theme-StyleSelect` is added too. Per-view overrides come from `ViewOptions`. Views already registered under their hash are skipped.
+5. **Persistence + initial apply.** Resolve the storage key, load any saved entry, and decide the boot theme/mode/scale. A valid saved entry wins over `ApplyDefault`. The runtime's `onApply` and the scale's `onChange` are both wired to a single save function so any change persists the full set.
+6. **Fallback.** If nothing resolved a theme hash -- no `ApplyDefault`, no saved state, or a saved hash that has since been removed -- fall back to the catalog's canonical default (the entry flagged `IsDefault`). This guarantees the app always boots with CSS variables populated rather than painting with the intentionally-bland inline fallback colors.
+7. **Brand.** If a `Brand` block was supplied, apply it last, so the brand views' first paint sees the CSS custom properties.
 
 <!-- bespoke diagram: edit diagrams/bootstrap-sequence.mmd or .hints.json, then: npx pict-renderer-graph build modules/pict/pict-section-theme/docs -->
 ![Bootstrap Sequence](diagrams/bootstrap-sequence.svg)
@@ -87,6 +91,7 @@ localStorage["pict-section-theme:<scope>"] =
 
 - **Scope** is resolved in priority order: the host-supplied `PersistenceKey`, then `window.location.hostname`, then the literal `'default'` (Node, SSR, sandbox).
 - **Version-tagged.** A schema-version mismatch is treated as "no saved entry", so the host's defaults take over.
+- **Style** is only in the entry when the host turned styles on. A saved style counts only while the host still offers it.
 - **Scale is optional.** Entries that pre-date the Scale field stay valid; `load()` returns `null` for an absent scale and the caller defaults to `1.0`.
 - **Never throws.** Missing `localStorage` (SSR, private mode, blocked), quota-exceeded, parse errors, and version mismatches all degrade silently -- persistence failures must never crash the host's boot path.
 
@@ -100,6 +105,15 @@ localStorage["pict-section-theme:<scope>"] =
 `applyScale(value)` clamps to the range `0.5`-`3.0` (`MIN_SCALE`-`MAX_SCALE`); non-finite values reset to `1.0` (`DEFAULT_SCALE`). It returns the actually-applied value after clamping, and is idempotent. The module exposes `getActive()` and an `onChange(callback)` listener that mirrors the runtime's apply listener, which is how persistence autosaves on scale change.
 
 > The `DefaultScale` provider option and the `ScaleSelect` presets typically range from `0.75` to `2.0`, but the underlying clamp window is wider (`0.5`-`3.0`). A value passed in that window is honored even if it does not match a preset.
+
+## Style
+
+`Theme-Style.js` keeps everything that is not a color apart from the theme bundles: type, spacing, corners, surfaces. Applying a style does two things:
+
+- It sets `data-theme-style="<hash>"` on `<html>`. The whole look hangs on this attribute, so it is gone as soon as the attribute is.
+- It writes `<style id="pict-theme-style">` with the tokens of the style as CSS custom properties, named like those of a theme. The selector carries the attribute, so they win over the same tokens of a theme bundle whatever stands first in the page.
+
+The look itself (`Theme-Style-CSS.js`) goes through the CSS cascade with priority 100, before the views (500), and most of its rules weigh nothing, so the CSS of an application wins. See [Styles and Colors](styles.md).
 
 ## Brand
 
@@ -146,8 +160,11 @@ Because the runtime applies themes by rewriting one `<style>` element of CSS cus
 | `BrandMarkView` | class | Theme-Brand-Mark view. |
 | `TopBarView` | class | Theme-TopBar view. |
 | `BottomBarView` | class | Theme-BottomBar view. |
+| `StyleSelectView` | class | Theme-StyleSelect view. |
 | `Catalog` | object | The theme registry singleton. |
 | `Brand` | object | The Theme-Brand helper module. |
+| `Style` | object | The Theme-Style helper module. |
+| `Palette` | object | The Theme-Palette helper module. |
 | `Scale` | object | The Theme-Scale helper module. |
 | `Persistence` | object | The Theme-Persistence helper module. |
 | `registerCatalog(pict)` | function | Push every registry theme into the runtime; returns the count. |

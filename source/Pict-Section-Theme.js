@@ -15,6 +15,8 @@
  *                         opens a pict-section-modal containing the picker,
  *                         the mode toggle, and the scale select. Designed to
  *                         drop into any application chrome.
+ *   - Theme-StyleSelect : a dropdown of styles (type, spacing, corners,
+ *                         surfaces). Only there with the `Style` option.
  *   - Theme-BrandStrip  : the per-app brand signature (icon + name + two
  *                         color stripes). Driven by libThemeBrand which the
  *                         host configures via the `Brand` option.
@@ -44,6 +46,13 @@
  *     supplied `ApplyDefault` / `DefaultMode` / `DefaultScale`.
  *   - Wires the `onApply` save handler so subsequent user picks persist.
  *   - Applies the supplied Brand block if one was provided.
+ *
+ * # Styles (off by default)
+ *
+ * With `Style: 'quiet'` the section also takes care of everything that is
+ * not a color: type, spacing, corners, how windows, lists, fields and text
+ * look. See Theme-Style.js and the README. Without the option nothing of it
+ * reaches the page.
  *
  * # Runtime theme registration
  *
@@ -93,10 +102,14 @@ const libBrandStripView = require('./views/PictView-Theme-BrandStrip.js');
 const libBrandMarkView = require('./views/PictView-Theme-Brand-Mark.js');
 const libTopBarView = require('./views/PictView-Theme-TopBar.js');
 const libBottomBarView = require('./views/PictView-Theme-BottomBar.js');
+const libStyleSelectView = require('./views/PictView-Theme-StyleSelect.js');
 
 const libThemePersistence = require('./Theme-Persistence.js');
 const libThemeScale = require('./Theme-Scale.js');
 const libThemeBrand = require('./Theme-Brand.js');
+const libThemePalette = require('./Theme-Palette.js');
+const libThemeStyle = require('./Theme-Style.js');
+const libThemeStyleCSS = require('./Theme-Style-CSS.js');
 // Theme-Logo (the deterministic name → SVG generator) is intentionally
 // NOT required here. It's a build-time tool used by
 // `pict-section-theme-brand` to precompute brand blocks into a host's
@@ -118,8 +131,17 @@ const _Views =
 	BrandStrip:  { lib: libBrandStripView,  hash: 'Theme-BrandStrip' },
 	BrandMark:   { lib: libBrandMarkView,   hash: 'Theme-Brand-Mark' },
 	TopBar:      { lib: libTopBarView,      hash: 'Theme-TopBar' },
-	BottomBar:   { lib: libBottomBarView,   hash: 'Theme-BottomBar' }
+	BottomBar:   { lib: libBottomBarView,   hash: 'Theme-BottomBar' },
+	StyleSelect: { lib: libStyleSelectView, hash: 'Theme-StyleSelect' }
 };
+
+// Views that are not added unless something asks for them.
+const _ViewsOnRequest = [ 'StyleSelect' ];
+
+// The look of the styles stands before the CSS of every view (500 by
+// default), so an application's own rules win over it.
+const STYLE_CSS_HASH = 'Theme-Style-CSS';
+const STYLE_CSS_PRIORITY = 100;
 
 const _ProviderConfiguration =
 {
@@ -140,6 +162,10 @@ const _ProviderConfiguration =
 	Views:           null,    // null → all views; or array of short-names
 	ViewOptions:     null,    // { Picker: { ... }, ... } per-view overrides
 	Brand:           null,    // { Name, Icon, Colors: { Primary, ... } }
+	Style:           null,    // null → no styles at all; or the hash of the style to
+	                          // start with ('quiet'), or a style of the app's own
+	Styles:          null,    // with Style: the hashes a user may choose from.
+	                          // null → every style; one entry → no choice
 	ProviderOptions: null     // pict-provider-theme overrides if a host wants them
 };
 
@@ -219,6 +245,32 @@ function _resolveCatalogDefault()
 	return tmpEntries[0].Hash;
 }
 
+// Turn styles on, when the host asked for them: register a style of its own
+// if it brought one, and put the look into the CSS cascade. Returns the hash
+// of the style to start with, or null when styles stay off.
+function _prepareStyle(pPict, pOptions)
+{
+	if (!pOptions.Style) { return null; }
+	let tmpHash = pOptions.Style;
+	if (typeof tmpHash === 'object')
+	{
+		tmpHash = libThemeStyle.register(pOptions.Style).Hash;
+	}
+	if (!libThemeStyle.get(tmpHash))
+	{
+		if (pPict.log && pPict.log.warn)
+		{
+			pPict.log.warn('pict-section-theme: unknown style "' + tmpHash + '" — using "' + libThemeStyle.BASE_STYLE + '"');
+		}
+		tmpHash = libThemeStyle.BASE_STYLE;
+	}
+	if (pPict.CSSMap && typeof pPict.CSSMap.addCSS === 'function')
+	{
+		pPict.CSSMap.addCSS(STYLE_CSS_HASH, libThemeStyleCSS, STYLE_CSS_PRIORITY);
+	}
+	return tmpHash;
+}
+
 // ── Bootstrap routine ────────────────────────────────────────────────────
 // Shared between the provider class (new path) and the install() function
 // (legacy path). Performs the actual wiring against a Pict instance.
@@ -246,8 +298,14 @@ function _bootstrap(pPict, pOptions)
 		registerCatalog(pPict);
 	}
 
-	// 3. Views — default all five; pass an array to subset.
-	let tmpViewNames = Array.isArray(tmpOptions.Views) ? tmpOptions.Views : Object.keys(_Views);
+	// 3. Styles — before the views, which show the style in use.
+	let tmpStyleHash = _prepareStyle(pPict, tmpOptions);
+
+	// 4. Views — default all of them; pass an array to subset.
+	let tmpViewNames = Array.isArray(tmpOptions.Views)
+		? tmpOptions.Views
+		: Object.keys(_Views).filter((pName) => (_ViewsOnRequest.indexOf(pName) < 0));
+	if (tmpStyleHash && tmpViewNames.indexOf('StyleSelect') < 0) { tmpViewNames = tmpViewNames.concat('StyleSelect'); }
 	for (let i = 0; i < tmpViewNames.length; i++)
 	{
 		let tmpEntry = _Views[tmpViewNames[i]];
@@ -266,11 +324,12 @@ function _bootstrap(pPict, pOptions)
 		}
 		let tmpViewOpts = Object.assign({},
 			tmpEntry.lib.default_configuration,
+			(tmpViewNames[i] === 'StyleSelect') ? { Styles: tmpOptions.Styles || null } : {},
 			(tmpOptions.ViewOptions && tmpOptions.ViewOptions[tmpViewNames[i]]) || {});
 		pPict.addView(tmpEntry.hash, tmpViewOpts, tmpEntry.lib);
 	}
 
-	// 4. Persistence + initial apply.
+	// 5. Persistence + initial apply.
 	let tmpProvider = pPict.providers.Theme;
 	let tmpPersistenceEnabled = (tmpOptions.Persistence !== false);
 	let tmpPersistenceKey = null;
@@ -297,9 +356,15 @@ function _bootstrap(pPict, pOptions)
 		{
 			tmpBootScale = tmpSaved.Scale;
 		}
+		// A saved style counts only while the host still offers it.
+		if (tmpStyleHash && tmpSaved && tmpSaved.Style
+			&& libThemeStyle.list(tmpOptions.Styles).some((pStyle) => pStyle.Hash === tmpSaved.Style))
+		{
+			tmpStyleHash = tmpSaved.Style;
+		}
 
-		// Single save snapshot — both the provider listener and the scale
-		// listener call this so any change persists the full set.
+		// Single save snapshot — the provider listener, the scale listener
+		// and the style listener call this so any change persists the full set.
 		let tmpSaveCurrent = function ()
 		{
 			let tmpActive = (typeof tmpProvider.getActiveTheme === 'function')
@@ -308,12 +373,14 @@ function _bootstrap(pPict, pOptions)
 			{
 				ThemeHash: tmpActive.Hash,
 				Mode:      tmpActive.Mode,
-				Scale:     libThemeScale.getActive()
+				Scale:     libThemeScale.getActive(),
+				Style:     libThemeStyle.getActive()
 			});
 		};
 
 		tmpProvider.onApply(tmpSaveCurrent);
 		libThemeScale.onChange(tmpSaveCurrent);
+		if (tmpStyleHash) { libThemeStyle.onChange(tmpSaveCurrent); }
 	}
 
 	// If nothing resolved a theme hash (no ApplyDefault, no saved state, or
@@ -337,6 +404,11 @@ function _bootstrap(pPict, pOptions)
 		}
 	}
 
+	// The style first: the save that follows the theme then has both.
+	if (tmpStyleHash)
+	{
+		libThemeStyle.applyStyle(tmpStyleHash);
+	}
 	if (tmpBootHash && tmpProvider)
 	{
 		tmpProvider.applyTheme(tmpBootHash, tmpBootMode);
@@ -346,7 +418,7 @@ function _bootstrap(pPict, pOptions)
 		libThemeScale.applyScale(tmpBootScale);
 	}
 
-	// 5. Brand — host-supplied app identity. Apply LAST so the BrandStrip
+	// 6. Brand — host-supplied app identity. Apply LAST so the BrandStrip
 	//    view's first paint sees the CSS custom properties.
 	if (tmpOptions.Brand)
 	{
@@ -511,9 +583,12 @@ module.exports.BrandStripView = libBrandStripView;
 module.exports.BrandMarkView = libBrandMarkView;
 module.exports.TopBarView = libTopBarView;
 module.exports.BottomBarView = libBottomBarView;
+module.exports.StyleSelectView = libStyleSelectView;
 module.exports.Catalog = libCatalog;                        // the registry singleton
 module.exports.Brand = libThemeBrand;                       // the brand helper module
 module.exports.Scale = libThemeScale;                       // the scale helper module
+module.exports.Style = libThemeStyle;                       // the style helper module
+module.exports.Palette = libThemePalette;                   // makes themes from hues or picked colors
 module.exports.Persistence = libThemePersistence;           // the persistence helper module
 // Theme-Logo is exposed as a sub-module path, not a top-level field —
 // see the comment near the imports above.

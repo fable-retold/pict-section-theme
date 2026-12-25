@@ -2,6 +2,7 @@
 
   - [Overview](README.md)
   - [Quick Start](quickstart.md)
+  - [Styles and Colors](styles.md)
 
 - Architecture
 

@@ -49,6 +49,7 @@ That single call:
 - Registers every bundled theme in the runtime registry.
 - Adds the theme views to `pict.views[...]`.
 - Hydrates persisted choices from `localStorage`; otherwise applies `ApplyDefault` / `DefaultMode` / `DefaultScale`.
+- With a `Style`, also takes care of type, spacing, corners and the look of common sections -- see [Styles and Colors](styles.md).
 - Wires the save-on-change handler so subsequent user picks persist.
 
 > By default all eight bundled views are registered. To register only the ones you use, pass a `Views` array -- see [Views](views.md) and the provider options table below.
@@ -138,18 +139,21 @@ Passed as the options object to `addProvider`. Verified against `source/Pict-Sec
 | `ApplyDefault` | `null` | Theme hash to apply at boot. |
 | `DefaultMode` | `null` | `'light'` / `'dark'` / `'system'` / `null` (theme's own default). |
 | `DefaultScale` | `null` | Viewport scale multiplier; a number such as `1.0`. |
-| `Persistence` | `true` | Persist theme / mode / scale to `localStorage`. |
+| `Style` | `null` | Style to start with: a hash such as `'quiet'`, or a style of your own as an object. `null` -> no styles, nothing changes. |
+| `Styles` | `null` | With `Style`: array of the hashes a user may choose from. `null` -> every style; one entry -> no choice. |
+| `Persistence` | `true` | Persist theme / mode / scale (and style) to `localStorage`. |
 | `PersistenceKey` | `null` | Storage scope; `null` -> `window.location.hostname`. |
 | `RegisterCatalog` | `true` | Register every bundled theme with the runtime. |
-| `Views` | `null` | Array of view short-names; `null` -> all views. |
+| `Views` | `null` | Array of view short-names; `null` -> all views (`StyleSelect` only comes with `Style`). |
 | `ViewOptions` | `null` | Per-view option overrides, keyed by view short-name. |
 | `Brand` | `null` | The brand block to apply (see [CLI Reference](cli.md)). |
 | `ProviderOptions` | `null` | Overrides forwarded to [pict-provider-theme](https://fable-retold.github.io/pict-provider-theme/). |
 
-> The view short-names accepted by `Views` and `ViewOptions` are: `Picker`, `ModeToggle`, `ScaleSelect`, `Button`, `BrandStrip`, `BrandMark`, `TopBar`, `BottomBar`.
+> The view short-names accepted by `Views` and `ViewOptions` are: `Picker`, `ModeToggle`, `ScaleSelect`, `Button`, `BrandStrip`, `BrandMark`, `TopBar`, `BottomBar`, `StyleSelect`.
 
 ## Next Steps
 
+- **[Styles and Colors](styles.md)** -- Give the whole application a finished look with one option.
 - **[Views](views.md)** -- Verified options for the picker, mode toggle, and topbar button.
 - **[Architecture](architecture.md)** -- How the provider bootstrap, runtime, persistence, and scale fit together.
 - **[CLI Reference](cli.md)** -- Precompute a brand and favicons at build time.

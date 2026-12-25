@@ -6,7 +6,8 @@
 - Light / dark / system mode toggle that respects single-mode themes
 - Viewport-scale select, independent of the active theme
 - Embeddable SVG topbar button that pops a theme submenu via pict-section-modal
-- Per-host persistence of theme, mode, and scale
+- Styles (type, spacing, corners) chosen apart from the colors, off by default
+- Per-host persistence of theme, mode, scale, and style
 - Build-time brand + favicon precompute CLIs
 
 [GitHub](https://github.com/fable-retold/pict-section-theme)

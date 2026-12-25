@@ -1,0 +1,99 @@
+{
+	"Hash": "soft",
+	"Name": "Soft",
+	"BasedOn": "quiet",
+	"Description": "Round and friendly: larger type, large touch areas, areas as cards on a tinted ground.",
+	"Tokens": {
+		"Typography": {
+			"Family": {
+				"Sans": "\"Avenir Next\", \"Nunito Sans\", \"Segoe UI\", system-ui, sans-serif",
+				"Editor": "var(--theme-typography-family-sans)"
+			},
+			"Size": {
+				"XS": "12px",
+				"SM": "13.5px",
+				"MD": "15px",
+				"LG": "17px",
+				"XL": "20px",
+				"XXL": "25px",
+				"Title": "25px",
+				"Item": "15px",
+				"Label": "13.5px",
+				"Wordmark": "20px",
+				"Reading": "16px",
+				"Editor": "16px"
+			},
+			"LineHeight": {
+				"Editor": "1.72"
+			},
+			"Weight": {
+				"Medium": "600",
+				"Bold": "700",
+				"Heading": "700",
+				"Item": "600",
+				"Wordmark": "700"
+			},
+			"Tracking": {
+				"Heading": "-0.018em",
+				"Label": "0",
+				"Wordmark": "-0.025em"
+			},
+			"Case": {
+				"Label": "none",
+				"Wordmark": "none"
+			}
+		},
+		"Spacing": {
+			"Unit": "4.8px"
+		},
+		"Size": {
+			"Control": "38px",
+			"Row": "50px",
+			"Bar": "72px",
+			"Side": "270px",
+			"Gap": "14px"
+		},
+		"Radius": {
+			"Control": "19px",
+			"Field": "14px",
+			"Item": "14px",
+			"Panel": "22px",
+			"Check": "999px"
+		},
+		"Shadow": {
+			"Panel": "0 1px 2px var(--theme-color-shadow-soft), 0 10px 30px var(--theme-color-shadow-soft)",
+			"Popup": "0 24px 64px var(--theme-color-shadow-strong)"
+		},
+		"Surface": {
+			"Page": "var(--theme-color-background-image, radial-gradient(900px 520px at 12% -6%, var(--theme-color-glow-first), transparent 64%), radial-gradient(820px 540px at 92% 2%, var(--theme-color-glow-second), transparent 62%)), var(--theme-color-background-secondary)",
+			"Bar": {
+				"Line": "0 solid transparent"
+			},
+			"Side": {
+				"Background": "var(--theme-color-background-panel)",
+				"Line": "0 solid transparent",
+				"Radius": "22px",
+				"Shadow": "var(--theme-shadow-panel)"
+			},
+			"Main": {
+				"Background": "var(--theme-color-background-panel)"
+			},
+			"Panel": {
+				"Background": "var(--theme-color-background-panel)",
+				"Line": "transparent"
+			}
+		},
+		"Button": {
+			"Background": "var(--theme-color-background-hover)",
+			"Line": "transparent"
+		},
+		"Field": {
+			"Background": "var(--theme-color-background-tertiary)",
+			"Line": "transparent"
+		},
+		"Selected": {
+			"Background": "var(--theme-color-brand-primary)",
+			"Text": "var(--theme-color-text-on-brand)"
+		}
+	}
+}
