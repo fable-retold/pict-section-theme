@@ -6,6 +6,8 @@
  */
 
 const libAssert = require('assert');
+const libFS = require('fs');
+const libPath = require('path');
 const libPict = require('pict');
 
 const libPictSectionTheme = require('../source/Pict-Section-Theme.js');
@@ -96,7 +98,8 @@ suite('Theme-Style', () =>
 				libAssert.strictEqual(libThemeStyle.getActive(), null);
 				libAssert.deepStrictEqual(tmpBrowser.Attributes, {});
 				libAssert.strictEqual(tmpBrowser.Elements[libThemeStyle.STYLE_ELEMENT_ID], undefined);
-				libAssert.strictEqual(tmpPict.CSSMap.generateCSS().indexOf('pict-ui-'), -1);
+				// `data-theme-style` stands in front of every rule for the parts of other sections.
+				['pict-ui-', 'data-theme-style', '@media print'].forEach((pPart) => libAssert.strictEqual(tmpPict.CSSMap.generateCSS().indexOf(pPart), -1, pPart));
 				libAssert.strictEqual(tmpPict.views['Theme-StyleSelect'], undefined);
 			});
 		});
@@ -222,6 +225,145 @@ suite('Theme-Style', () =>
 				libAssert.deepStrictEqual(tmpBrowser.Attributes, {});
 				libAssert.strictEqual(tmpBrowser.Elements[libThemeStyle.STYLE_ELEMENT_ID], undefined);
 			});
+		});
+	});
+
+	suite('the look', () =>
+	{
+		// What stands in the brackets that open at a position.
+		const fInBrackets = (pText, pOpen) =>
+		{
+			let tmpDepth = 0;
+			for (let i = pOpen; i < pText.length; i++)
+			{
+				if (pText[i] === '(') { tmpDepth++; }
+				else if (pText[i] === ')' && --tmpDepth === 0) { return pText.slice(pOpen + 1, i); }
+			}
+			throw new Error('No closing bracket: ' + pText.slice(pOpen, pOpen + 80));
+		};
+		// The look without all that stands in `:where()`, because that weighs nothing.
+		const fWithWeight = () =>
+		{
+			let tmpCSS = libThemeStyleCSS.replace(/\/\*[^]*?\*\//g, '');
+			for (let tmpAt = tmpCSS.indexOf(':where('); tmpAt >= 0; tmpAt = tmpCSS.indexOf(':where('))
+			{
+				tmpCSS = tmpCSS.slice(0, tmpAt) + tmpCSS.slice(tmpAt + fInBrackets(tmpCSS, tmpAt + 6).length + 8);
+			}
+			return tmpCSS;
+		};
+
+		test('it is put together without gaps', () =>
+		{
+			libAssert.strictEqual((libThemeStyleCSS.match(/undefined|null|NaN|\[object|\$\{|, ,|\(,|, \)/) || [''])[0], '');
+			libAssert.strictEqual(libThemeStyleCSS.split('{').length, libThemeStyleCSS.split('}').length);
+			libAssert.strictEqual(libThemeStyleCSS.split('(').length, libThemeStyleCSS.split(')').length);
+		});
+
+		test('CSS of an application still wins: no id counts, and a name in a list weighs one class', () =>
+		{
+			let tmpCSS = fWithWeight();
+			let tmpSelectors = tmpCSS.match(/[^{}]+(?=\{)/g);
+			libAssert.deepStrictEqual(tmpSelectors.filter((pSelector) => /#/.test(pSelector)), []);
+
+			// The strongest name in `:is()` counts for all of them.
+			let tmpHeavy = [];
+			for (let tmpAt = tmpCSS.indexOf(':is('); tmpAt >= 0; tmpAt = tmpCSS.indexOf(':is(', tmpAt + 1))
+			{
+				let tmpNames = fInBrackets(tmpCSS, tmpAt + 3).replace(/:hover/g, '').split(',');
+				tmpHeavy = tmpHeavy.concat(tmpNames.filter((pName) => (pName.match(/[.[]|:(?!has)/g) || []).length > 1));
+			}
+			libAssert.deepStrictEqual(tmpHeavy, []);
+		});
+
+		test('it names no part that the module it belongs to does not have', function ()
+		{
+			// In a checkout of all of Retold the modules lie next to this one. Anywhere else there is nothing to compare with.
+			let tmpParts =
+			{
+				'pict-section-recordset': /[.#](?:prsp|psrs|PRSP|record-button-bar)[\w-]*/g,
+				'pict-section-picker': /\.pps[\w-]*/g,
+				'pict-section-form': /\.pict-(?:form|tabular)-[\w-]*/g,
+				'pict-section-login': /\.pict-login-[\w-]*/g,
+				'pict-section-navigation': /\.pict-nav[\w-]*/g,
+				'pict-section-modal': /\.pict-modal-[\w-]*/g,
+				'pict-section-content': /\.pict-content[\w-]*/g,
+				'pict-section-markdowneditor': /\.pict-mde[\w-]*/g
+			};
+			let tmpCompared = 0;
+			let tmpGone = [];
+			Object.keys(tmpParts).forEach((pModule) =>
+			{
+				let tmpFolder = libPath.join(__dirname, '..', '..', pModule, 'source');
+				if (!libFS.existsSync(tmpFolder)) { return; }
+				let tmpSource = libFS.readdirSync(tmpFolder, { recursive: true }).filter((pFile) => /\.(js|json|css)$/.test(pFile))
+					.map((pFile) => libFS.readFileSync(libPath.join(tmpFolder, pFile), 'utf8')).join('\n');
+				let tmpNames = Array.from(new Set(libThemeStyleCSS.match(tmpParts[pModule]))).map((pName) => pName.slice(1));
+				libAssert.ok(tmpNames.length > 0, pModule);
+				tmpCompared += tmpNames.length;
+				tmpGone = tmpGone.concat(tmpNames.filter((pName) => !(new RegExp('(?<![\\w-])' + pName + '(?![\\w-])')).test(tmpSource)).map((pName) => pModule + ' ' + pName));
+			});
+			if (tmpCompared === 0) { this.skip(); }
+			libAssert.deepStrictEqual(tmpGone, []);
+		});
+
+		test('the pointer does not take its look from what is chosen', () =>
+		{
+			// `:hover` weighs as much as the class that says what is chosen, so a rule for the pointer has to leave that one out.
+			let tmpPointer = libThemeStyleCSS.replace(/\/\*[^]*?\*\//g, '').match(/[^{}]+(?=\{)/g).filter((pSelector) => pSelector.indexOf(':hover') >= 0);
+			[['.pict-nav-sb-item', '.is-active'], ['#PRSP_PaginationTop_Container', '.page-offset_0']].forEach(([pEntry, pChosen]) =>
+			{
+				let tmpRules = tmpPointer.filter((pSelector) => pSelector.indexOf(pEntry) >= 0);
+				libAssert.ok(tmpRules.length > 0, pEntry);
+				tmpRules.forEach((pSelector) => libAssert.ok(pSelector.indexOf(':hover:where(:not(' + pChosen + '))') >= 0, pSelector));
+			});
+			// The search window of the menu marks the row under the pointer itself. A rule here would mark a second one.
+			libAssert.deepStrictEqual(tmpPointer.filter((pSelector) => pSelector.indexOf('.pict-nav-pl-row') >= 0), []);
+		});
+
+		test('on paper a third part of the frame, such as a card over the list, stands in full below the work', () =>
+		{
+			// The frame is only as high as the work there. A card that takes its height from the frame would be cut off.
+			let tmpPrint = libThemeStyleCSS.slice(libThemeStyleCSS.indexOf('@media print'));
+			let tmpRule = /\.pict-ui-work > :not\(\.pict-ui-side, \.pict-ui-main\) \{([^}]*)\}/.exec(tmpPrint) || ['', ''];
+			['position: static', 'height: auto', 'max-height: none', 'overflow: visible'].forEach((pPart) => libAssert.ok(tmpRule[1].indexOf(' ' + pPart + ';') >= 0, pPart));
+		});
+
+		test('on paper no ground of a theme is left behind the text', () =>
+		{
+			// The text turns black there. A ground that only the theme names would keep its color.
+			let tmpPaper = libThemeStyleCSS.indexOf('@media print');
+			let tmpLook = libThemeStyleCSS.slice(0, tmpPaper) + JSON.stringify(libThemeStyle.list());
+			libPictSectionTheme.Catalog.list().forEach((pEntry) => Object.keys(pEntry.Bundle.Tokens.Color.Background).forEach((pName) =>
+			{
+				let tmpVariable = '--theme-color-background-' + pName.toLowerCase();
+				let tmpIsRead = (new RegExp('var\\(' + tmpVariable + '[,)]')).test(tmpLook);
+				libAssert.ok(!tmpIsRead || libThemeStyleCSS.indexOf(tmpVariable + ': #', tmpPaper) > 0, pEntry.Hash + ' ' + tmpVariable);
+			}));
+		});
+
+		test('text on a colored ground can be read on every color', () =>
+		{
+			// The rule: white up to a certain lightness of the ground, black above it.
+			let tmpTurn = Number(/--theme-color-text-onbrand: color\(from [^;]*?\(([\d.]+) - y\)/.exec(libThemeStyleCSS)[1]);
+			let tmpLowest = 21;
+			for (let tmpGround = 0; tmpGround <= 1; tmpGround += 0.001)
+			{
+				let tmpText = (tmpGround < tmpTurn) ? 1 : 0;
+				tmpLowest = Math.min(tmpLowest, (Math.max(tmpGround, tmpText) + 0.05) / (Math.min(tmpGround, tmpText) + 0.05));
+			}
+			libAssert.ok(tmpLowest >= 4.5, 'contrast ' + tmpLowest);
+		});
+
+		test('the text of a theme can be read on the ground of what is chosen', () =>
+		{
+			libPictSectionTheme.Catalog.list().forEach((pEntry) => ['Light', 'Dark'].forEach((pMode) =>
+			{
+				let tmpColors = pEntry.Bundle.Tokens.Color;
+				let fColor = (pToken) => (pToken && typeof pToken === 'object') ? pToken[pMode] : pToken;
+				// `contrast` gives null for a color that lets the ground shine through.
+				let tmpContrast = libPictSectionTheme.Palette.contrast(fColor(tmpColors.Text.Primary), fColor(tmpColors.Background.SelectedSoft || tmpColors.Background.Selected));
+				libAssert.ok(tmpContrast === null || tmpContrast >= 3, pEntry.Hash + ' ' + pMode + ' ' + tmpContrast);
+			}));
 		});
 	});
 

@@ -2,7 +2,7 @@
 
 A theme bundle brings **colors**. A **style** brings everything else that makes an application look the way it does: the faces and sizes of its type, the room around things, how round a corner is, whether an area is a card or only a line. The two are chosen separately, so any style goes with any theme, in light and in dark.
 
-With a style turned on, an application looks finished before it has written any CSS: the page, windows and menus from [pict-section-modal](https://fable-retold.github.io/pict-section-modal/), text from pict-section-content, and the editor from pict-section-markdowneditor all take their type, spacing and corners from the style. The application then changes only what makes it special.
+With a style turned on, an application looks finished before it has written any CSS: the page, its lists and forms, the sign-in, the menu, windows and text all take their type, spacing and corners from the style ([how far the look reaches](#how-far-the-look-reaches)). The application then changes only what makes it special.
 
 > **Off by default.** Without the `Style` option no attribute, no variable and no stylesheet is added, and an application looks exactly as it did before.
 
@@ -34,6 +34,38 @@ With more than one style on offer, the popup of the [topbar button](views.md) ge
 | `journal` | Journal | Like a printed page: a book face for headings, text and writing, square corners, lines in place of boxes. |
 | `compact` | Compact | Much on one screen: small type, low rows, every area with its own ground and line. |
 | `soft` | Soft | Round and friendly: larger type, large touch areas, areas as cards on a tinted ground. |
+
+## How Far the Look Reaches
+
+Everything in this table follows the style, on every page, without a setting in the module that draws it:
+
+| Module | What follows the style |
+|---|---|
+| The page itself | Text, headings, links, fields and lines that no other CSS has touched |
+| [pict-section-recordset](https://fable-retold.github.io/pict-section-recordset/) | Lists with their search, filters, pages and choice of columns; record pages with their buttons and tabs; the pages that change many records at once |
+| [pict-section-form](https://fable-retold.github.io/pict-section-form/) | Fields, their names and descriptions, tables of fields |
+| [pict-section-picker](https://github.com/fable-retold/pict-section-picker) | The field, its window and what was chosen |
+| [pict-section-login](https://fable-retold.github.io/pict-section-login/) | The card with the sign-in form |
+| [pict-section-navigation](https://github.com/fable-retold/pict-section-navigation) | The menu on the side, cards, list and search window |
+| [pict-section-modal](https://fable-retold.github.io/pict-section-modal/) | Windows, menus, messages and hints |
+| [pict-section-content](https://fable-retold.github.io/pict-section-content/), [pict-section-markdowneditor](https://fable-retold.github.io/pict-section-markdowneditor/) | Text to read and text to write |
+| This module | The theme window and its controls |
+
+What a module paints itself does not follow it: charts, diagrams, drawings and code. Neither does a view of your own, until it uses the [building blocks](#building-blocks).
+
+### On Paper
+
+A printed page shows the work and nothing else. The bar on top, the list on the side, tools, buttons and search stay away, text is black on white in every theme, and what is longer than the screen is printed to its end. A chart is a picture and keeps the colors of the screen, so print it from a light theme.
+
+This works in a frame made of `pict-ui-work` and `pict-ui-main`, and in the shell of `pict-section-modal`, whose panels stay away too. A third part in `pict-ui-work`, such as a card that lies over the list, is printed below the main part. What stands around either frame gives way. A frame of your own has to open itself: `@media print { .my-frame { height: auto; overflow: visible; } }`.
+
+To print one of the parts that stay away:
+
+```css
+@media print {
+	.my-app .pict-ui-side { display: flex; }
+}
+```
 
 ## Colors That Go With Them
 
@@ -121,9 +153,10 @@ On a phone the list and the work take turns: `data-show` on `pict-ui-work` says 
 
 The look comes first in the CSS cascade, and its rules are as weak as they can be:
 
-- **Page, text and plain elements** weigh nothing. Any rule of an application or a section wins over them.
+- **Page, text, plain elements and forms** weigh nothing. Any rule of an application or a section wins over them.
 - **Building blocks** weigh one class. A class of the application wins, because it comes later.
 - **Rules for other sections** weigh one class more than the section's own. To change something there, add a class of your own container: `.my-app .pict-content h1 { ... }`.
+- **The cells of a list** have a look in their markup, so there the style needs `!important`, and so do you: `.my-app td { padding: 2px !important; }`. A cell from a template of your own stays as you wrote it.
 
 Use the variables in your own CSS, and it follows the user's choice too:
 
@@ -173,6 +206,7 @@ A token becomes a variable with its name in small letters: `Size.Control` is `--
 | `Typography.Family.Sans`, `Serif`, `Mono` | the computer's own | The three faces |
 | `Typography.Family.Heading`, `Item`, `Label`, `Reading`, `Editor`, `Wordmark` | one of the three | Which face stands where |
 | `Typography.Size.MD`, `Title`, `Reading`, `Editor` | `14px`, `21px`, `15px`, `13.5px` | Sizes of type |
+| `Field.Size`, `Field.Placeholder` | `14px`, between two theme colors | Size of the text in a field, color of the hint in an empty one |
 | `Surface.*`, `Button.*`, `Field.*`, `Selected.*`, `Item.*` | | Grounds, lines and marks, made from the theme's colors |
 
 ## Change It While Running
@@ -202,5 +236,9 @@ The editor colors its text itself. Set its own option [`EnableThemeColors`](http
 ## What Older Themes Do Not Define
 
 Many themes in the catalog are older than styles and lack some colors that the look needs. It makes those from the ones a theme does have, for instance the color of a selected row from the one of a row under the pointer. A theme that defines the color itself always wins.
+
+What is chosen stands on `Background.Selected`, with the theme's normal text on it. A theme that made this color for white text names a softer one, `Background.SelectedSoft`.
+
+Text on the brand color, and on the red of a button that deletes, is black or white, whichever can be read there: the contrast is 4.5 or more on every color. A theme that has `Text.OnBrand` decides that itself.
 
 On phones, fields and the editor get type of at least 16 pixels, because a phone zooms into the page when a field with smaller type gets the cursor.

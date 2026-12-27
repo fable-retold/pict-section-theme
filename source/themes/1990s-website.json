@@ -19,6 +19,7 @@
 				"Viewer": "#D0D0D0",
 				"Hover": "#B8B8D0",
 				"Selected": "#000080",
+				"SelectedSoft": "#9898D0",
 				"Thumb": "#B0B0B0"
 			},
 			"Text": {

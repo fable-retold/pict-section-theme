@@ -129,16 +129,18 @@
 			"Line": "var(--theme-color-border-medium)",
 			"Width": "1px",
 			"Padding": "calc(var(--theme-spacing-unit) * 2.75)",
+			"Size": "var(--theme-typography-size-md)",
+			"Placeholder": "color-mix(in srgb, var(--theme-color-text-placeholder) 40%, var(--theme-color-text-secondary))",
 			"Focus": "0 0 0 3px var(--theme-color-background-selected)"
 		},
 		"Selected": {
-			"Background": "var(--theme-color-background-selected)",
+			"Background": "var(--theme-color-background-selectedsoft)",
 			"Text": "var(--theme-color-text-primary)",
 			"Mark": "none"
 		},
 		"Item": {
 			"Selected": {
-				"Background": "var(--theme-color-background-selected)",
+				"Background": "var(--theme-color-background-selectedsoft)",
 				"Mark": "none"
 			}
 		}

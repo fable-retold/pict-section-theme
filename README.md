@@ -81,8 +81,9 @@ brand-tinted top + bottom stripes are all handled.
 ## Styles and colors
 
 A theme brings colors. A **style** brings type, spacing, corners, and how
-windows, lists, fields and text look. The two are chosen separately. Styles
-are off by default; one option turns them on:
+the page, lists, forms, the sign-in, the menu, windows and text look, on the
+screen and on paper. The two are chosen separately. Styles are off by default;
+one option turns them on:
 
 ```js
 this.pict.addProvider('Theme-Section',
